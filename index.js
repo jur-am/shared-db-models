@@ -5,7 +5,6 @@ import orderedProducts from "./models/orderedProducts.model.js";
 import cars from "./models/cars.model.js";
 import creditReturn from "./models/creditReturn.model.js";
 import products from "./models/products.model.js";
-import sendersPhoneNumbers from "./models/sendersPhoneNumber.model.js";
 import teamDevices from "./models/teamDevices.model.js";
 import assignees from "./models/assignee.model.js";
 import teamData from "./models/teamData.model.js";
@@ -32,6 +31,7 @@ import deliverySchedule from "./models/deliverySchedule.model.js";
 import deliveryScheduleTeams from "./models/deliveryScheduleTeams.model.js";
 import deliveryScheduleDayParts from "./models/deliveryScheduleDayParts.model.js";
 import carStatus from "./models/carStatus.model.js";
+import carType from "./models/carType.model.js";
 import dayPartWorkPeriod from "./models/dayPartWorkPeriod.model.js";
 import deliveryTimeManagement from "./models/deliveryTimeManagement.model.js";
 import emails from "./models/emails.models.js";
@@ -41,9 +41,24 @@ import carBalance from "./models/carBalance.model.js";
 import collectedCarsStatus from "./models/collectedCarsStatus.model.js";
 import courierToThirdPersonReasons from "./models/courierToThirdPersonReasons.model.js";
 import podonCalc from "./models/podonCalc.model.js";
+import carsWaters from "./models/carsWaters.models.js";
+import orderSources from "./models/orderSources.model.js";
+import prgPrograms from "./models/prgPrograms.models.js";
+import prgThresholds from "./models/prgThresholds.models.js";
+import transactionLogs from "./models/transactionLogs.model.js";
+import orderItemDataMatrix from "./models/orderItemDataMatrix.model.js";
+import orderPrintResult from "./models/orderPrintResult.model.js";
+import serialNumberResponse from "./models/serialNnumberResponse.model.js";
+import carGroup from "./models/carGroups.model.js";
+import carGroupThresholds from "./models/carGroupThresholds.model.js";
+import htPrograms from "./models/htPrograms.model.js";
+import prg from "./models/prg.model.js";
+import productsAttachedPackages from "./models/productsAttachedPackages.model.js";
 
 export default (sequelize, Sequelize) => {
   const db = {};
+
+  // "@jur.am/shared-models": "file:./../shared-db-models",
 
   db.customers = customers(sequelize, Sequelize);
   db.notifications = notifications(sequelize, Sequelize);
@@ -52,7 +67,6 @@ export default (sequelize, Sequelize) => {
   db.cars = cars(sequelize, Sequelize);
   db.creditReturn = creditReturn(sequelize, Sequelize);
   db.products = products(sequelize, Sequelize);
-  db.sendersPhoneNumbers = sendersPhoneNumbers(sequelize, Sequelize);
   db.teamDevices = teamDevices(sequelize, Sequelize);
   db.assignees = assignees(sequelize, Sequelize);
   db.teamData = teamData(sequelize, Sequelize);
@@ -79,6 +93,7 @@ export default (sequelize, Sequelize) => {
   db.deliveryScheduleTeams = deliveryScheduleTeams(sequelize, Sequelize);
   db.deliveryScheduleDayParts = deliveryScheduleDayParts(sequelize, Sequelize);
   db.carStatus = carStatus(sequelize, Sequelize);
+  db.carType = carType(sequelize, Sequelize);
   db.dayPartWorkPeriod = dayPartWorkPeriod(sequelize, Sequelize);
   db.deliveryTimeManagement = deliveryTimeManagement(sequelize, Sequelize);
   db.emails = emails(sequelize, Sequelize);
@@ -88,7 +103,19 @@ export default (sequelize, Sequelize) => {
   db.collectedCarsStatus = collectedCarsStatus(sequelize, Sequelize);
   db.courierToThirdPersonReasons = courierToThirdPersonReasons(sequelize, Sequelize);
   db.podonCalc = podonCalc(sequelize, Sequelize);
-
+  db.carsWaters = carsWaters(sequelize, Sequelize);
+  db.orderSources = orderSources(sequelize, Sequelize);
+  db.prgPrograms = prgPrograms(sequelize, Sequelize);
+  db.prgThresholds = prgThresholds(sequelize, Sequelize);
+  db.transactionLogs = transactionLogs(sequelize, Sequelize);
+  db.orderItemDataMatrix = orderItemDataMatrix(sequelize, Sequelize);
+  db.orderPrintResult = orderPrintResult(sequelize, Sequelize);
+  db.serialNumberResponse = serialNumberResponse(sequelize, Sequelize);
+  db.carGroup = carGroup(sequelize, Sequelize);
+  db.carGroupThresholds = carGroupThresholds(sequelize, Sequelize);
+  db.htPrograms = htPrograms(sequelize, Sequelize);
+  db.prg = prg(sequelize, Sequelize);
+  db.productsAttachedPackages = productsAttachedPackages(sequelize, Sequelize);
   db.purchases.belongsTo(db.products);
 
   // Products
@@ -119,6 +146,14 @@ export default (sequelize, Sequelize) => {
   });
   db.transactions.belongsTo(db.stocks, {
     foreignKey: "dest_stock",
+  });
+
+  db.transactions.hasMany(db.transactionLogs, {
+    as: "logs",
+    foreignKey: "transact_id",
+  });
+  db.transactionLogs.belongsTo(db.transactions, {
+    foreignKey: "transact_id",
   });
 
   // TransactionItems
@@ -225,14 +260,6 @@ export default (sequelize, Sequelize) => {
     foreignKey: "orderId",
   });
 
-  db.customers.belongsTo(db.regions, {
-    foreignKey: "region",
-  });
-
-  db.customers.hasMany(db.phones, {
-    foreignKey: "customerId",
-  });
-
   db.phones.belongsTo(db.customers, {
     foreignKey: "id",
   });
@@ -277,6 +304,14 @@ export default (sequelize, Sequelize) => {
     foreignKey: "carId",
   });
 
+  db.carType.hasMany(db.cars, {
+    foreignKey: "carTypeId",
+  });
+
+  db.cars.belongsTo(db.carType, {
+    foreignKey: "carTypeId",
+  });
+
   db.deliveryScheduleTeams.belongsTo(db.deliveryScheduleDayParts, {
     foreignKey: "dayPartId",
   });
@@ -293,21 +328,6 @@ export default (sequelize, Sequelize) => {
     targetKey: "id",
   });
 
-  db.customers.hasMany(db.orders, {
-    foreignKey: "customerId",
-  });
-
-  db.orders.belongsTo(db.customers, {
-    foreignKey: "customerId",
-  });
-
-  db.orders.hasMany(db.orderedProducts, {
-    foreignKey: "orderId",
-  });
-  db.orderedProducts.belongsTo(db.orders, {
-    foreignKey: "orderId",
-  });
-
   db.creditReturn.belongsTo(db.orders, {
     foreignKey: "orderid",
     targetKey: "id",
@@ -317,36 +337,8 @@ export default (sequelize, Sequelize) => {
     sourceKey: "id",
   });
 
-  db.products.hasMany(db.orderedProducts, {
-    foreignKey: "prodId",
-  });
-
-  db.orderedProducts.belongsTo(db.products, {
-    foreignKey: "prodId",
-  });
-
-  db.sendersPhoneNumbers.belongsTo(db.cars, {
-    sourceKey: "carNumber",
-    foreignKey: "carNumber",
-  });
-
-  db.cars.hasMany(db.sendersPhoneNumbers, {
-    foreignKey: "carNumber",
-  });
-
-  db.sendersPhoneNumbers.belongsTo(db.teamData, {
-    sourceKey: "carNumber",
-    foreignKey: "teamId",
-    as: "teamData",
-  });
-
   db.teamData.hasOne(db.teamDevices, { foreignKey: "teamId" });
   db.teamDevices.belongsTo(db.teamData, { foreignKey: "teamId" });
-
-  db.sendersPhoneNumbers.belongsTo(db.teamDevices, {
-    foreignKey: "teamId",
-    targetKey: "teamId",
-  });
 
   db.teamDevices.belongsTo(db.assignees, {
     foreignKey: "courierId",
@@ -387,77 +379,6 @@ export default (sequelize, Sequelize) => {
     as: "driverCourier",
   });
 
-  db.emails.belongsTo(db.customers, {
-    foreignKey: "custId",
-  });
-
-  db.customers.hasMany(db.emails, {
-    foreignKey: "custId",
-  });
-
-  db.products.hasMany(db.purchases, {
-    foreignKey: "product_id",
-  });
-
-  db.suppliers.hasMany(db.products, {
-    foreignKey: "product_suppliers_id",
-  });
-  db.products.belongsTo(db.suppliers, {
-    foreignKey: "product_suppliers_id",
-  });
-
-  db.zones.hasMany(db.products, {
-    foreignKey: "zone_id",
-  });
-  db.products.belongsTo(db.zones, {
-    foreignKey: "zone_id",
-  });
-
-  db.stocks.hasMany(db.transactions, {
-    foreignKey: "source_stock",
-  });
-  db.transactions.belongsTo(db.stocks, {
-    foreignKey: "source_stock",
-  });
-
-  db.stocks.hasMany(db.transactions, {
-    foreignKey: "dest_stock",
-  });
-  db.transactions.belongsTo(db.stocks, {
-    foreignKey: "dest_stock",
-  });
-
-  db.products.hasMany(db.transactionItems, {
-    foreignKey: "product_id",
-  });
-  db.transactionItems.belongsTo(db.products, {
-    foreignKey: "product_id",
-  });
-
-  db.purchases.belongsTo(db.transactionItems, {
-    foreignKey: "transItemId",
-  });
-
-  db.purchases.belongsTo(db.products, {
-    foreignKey: "product_id",
-  });
-
-  db.orders.hasMany(db.collectedProducts, {
-    foreignKey: "orderId",
-  });
-
-  db.collectedProducts.belongsTo(db.orders, {
-    foreignKey: "orderId",
-  });
-
-  // Orders
-  db.orders.hasMany(db.orderedProducts, {
-    foreignKey: "orderId",
-  });
-  db.orderedProducts.belongsTo(db.orders, {
-    foreignKey: "orderId",
-  });
-
   db.teamDevices.belongsTo(db.teamData, {
     foreignKey: "teamId",
     as: "TeamData", // Specify the key name
@@ -471,38 +392,6 @@ export default (sequelize, Sequelize) => {
   db.cars.hasMany(db.orders, {
     foreignKey: "carId",
     sourceKey: "id",
-  });
-
-  db.customers.hasMany(db.orders, {
-    foreignKey: "customerId",
-  });
-
-  db.orders.belongsTo(db.customers, {
-    foreignKey: "customerId",
-  });
-
-  db.products.hasMany(db.collectedProducts, {
-    foreignKey: "prodId",
-  });
-
-  db.collectedProducts.belongsTo(db.products, {
-    foreignKey: "prodId",
-  });
-
-  db.collectedProducts.hasMany(db.collectedProductsParts, {
-    foreignKey: "collectedProductId",
-  });
-
-  db.collectedProductsParts.belongsTo(db.collectedProducts, {
-    foreignKey: "collectedProductId",
-  });
-
-  db.packs.hasMany(db.collectedProductsParts, {
-    foreignKey: "packId",
-  });
-
-  db.collectedProductsParts.belongsTo(db.packs, {
-    foreignKey: "packId",
   });
 
   db.shippedProds.belongsTo(db.products, {
@@ -532,6 +421,110 @@ export default (sequelize, Sequelize) => {
   db.deliveryScheduleTeams.belongsTo(db.carStatus, { foreignKey: "carStatusId" });
 
   db.teamDevices.hasMany(db.deliveryScheduleTeams, { foreignKey: "teamDeviceId" });
+
+  db.carsWaters.belongsTo(db.cars, {
+    foreignKey: "car",
+  });
+
+  db.orders.hasMany(db.orderSources, {
+    foreignKey: "sourceId",
+  });
+
+  db.prgThresholds.belongsTo(db.prgPrograms, {
+    foreignKey: "programId",
+  });
+
+  db.prgPrograms.hasMany(db.prgThresholds, {
+    foreignKey: "programId",
+  });
+
+  // Prg <-> CarGroupThresholds <-> CarGroup
+  db.prg.hasMany(db.carGroupThresholds, {
+    as: "carGroupThresholds",
+    foreignKey: "prgId",
+  });
+
+  db.carGroupThresholds.belongsTo(db.prg, {
+    as: "prg",
+    foreignKey: "prgId",
+  });
+
+  db.carGroup.hasMany(db.carGroupThresholds, {
+    as: "carGroupThresholds",
+    foreignKey: "carGroupId",
+  });
+
+  db.carGroupThresholds.belongsTo(db.carGroup, {
+    as: "carGroup",
+    foreignKey: "carGroupId",
+  });
+
+  // HtPrograms -> CarGroup
+  db.carGroup.hasOne(db.htPrograms, {
+    as: "htProgram",
+    foreignKey: "carGroupId",
+  });
+
+  db.htPrograms.belongsTo(db.carGroup, {
+    as: "carGroup",
+    foreignKey: "carGroupId",
+  });
+
+  db.orders.hasMany(db.orderItemDataMatrix, {
+    foreignKey: "orderId",
+  });
+
+  db.orderItemDataMatrix.belongsTo(db.orders, {
+    foreignKey: "orderId",
+  });
+
+  db.products.hasMany(db.orderItemDataMatrix, {
+    foreignKey: "prodId",
+  });
+
+  db.orderItemDataMatrix.belongsTo(db.products, {
+    foreignKey: "prodId",
+  });
+
+  db.orders.hasMany(db.orderPrintResult, {
+    foreignKey: "orderId",
+  });
+
+  db.orderPrintResult.belongsTo(db.orders, {
+    foreignKey: "orderId",
+  });
+  db.orders.hasMany(db.serialNumberResponse, {
+    foreignKey: "orderId",
+  });
+
+  db.serialNumberResponse.belongsTo(db.orders, {
+    foreignKey: "orderId",
+  });
+
+  // Products <-> AttachedPackages
+  db.products.hasMany(db.productsAttachedPackages, {
+    as: "attachedPackages",
+    foreignKey: "parentProdId",
+    sourceKey: "id",
+  });
+
+  db.productsAttachedPackages.belongsTo(db.products, {
+    as: "parentProduct",
+    foreignKey: "parentProdId",
+    targetKey: "id",
+  });
+
+  db.products.hasMany(db.productsAttachedPackages, {
+    as: "attachedToPackages",
+    foreignKey: "prodId",
+    sourceKey: "id",
+  });
+
+  db.productsAttachedPackages.belongsTo(db.products, {
+    as: "product",
+    foreignKey: "prodId",
+    targetKey: "id",
+  });
 
   db.sequelize = sequelize;
   db.Sequelize = Sequelize;

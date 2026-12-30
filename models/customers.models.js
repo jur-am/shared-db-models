@@ -60,7 +60,7 @@ export default (sequelize, Sequelize) => {
         field: "Region_IF",
       },
       region1: {
-        type: Sequelize.INTEGER.UNSIGNED,
+        type: Sequelize.INTEGER,
         field: "region_1",
       },
       permanentNote: {
@@ -131,6 +131,12 @@ export default (sequelize, Sequelize) => {
       cred4: {
         type: Sequelize.INTEGER,
       },
+      cred5: {
+        type: Sequelize.INTEGER,
+      },
+      cred6: {
+        type: Sequelize.INTEGER,
+      },
       points: {
         type: Sequelize.DOUBLE,
       },
@@ -144,21 +150,13 @@ export default (sequelize, Sequelize) => {
         type: Sequelize.STRING(250),
         field: "image_path",
       },
-      createdAt: {
-        type: Sequelize.DATE,
-        field: "created_at",
-      },
-      updatedAt: {
-        type: Sequelize.DATE,
-        field: "updated_at",
-      },
-      phoneNumber: {
-        type: Sequelize.STRING(112),
-        field: "Phone_IF",
+      lastActivityWithWater: {
+        type: Sequelize.DATEONLY,
+        field: "last_activity_with_water",
       },
     },
     {
-      timestamps: true,
+      timestamps: false,
       freezeTableName: true,
       tableName: "t_customers",
     },

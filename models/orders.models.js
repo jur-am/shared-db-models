@@ -10,7 +10,6 @@ export default (sequelize, Sequelize) => {
       },
       customerId: {
         type: Sequelize.INTEGER,
-        allowNull: false,
         field: "IdCustomers",
       },
       deliveryDate: {
@@ -87,7 +86,7 @@ export default (sequelize, Sequelize) => {
         defaultValue: null,
       },
       authCode: {
-        type: Sequelize.STRING(10),
+        type: Sequelize.STRING(36),
         field: "authcode",
       },
       control: {
@@ -115,6 +114,15 @@ export default (sequelize, Sequelize) => {
       expDelTime: {
         type: Sequelize.STRING(11),
         field: "ExpDelTime",
+      },
+      serialNumber: {
+        type: Sequelize.STRING(45),
+        field: "serial_number",
+      },
+      checkSerialNu: {
+        type: Sequelize.ENUM("0", "1"),
+        field: "check_serial_nu",
+        defaultValue: "0",
       },
       expDelTimeSite: {
         type: Sequelize.STRING(11),
@@ -153,6 +161,10 @@ export default (sequelize, Sequelize) => {
       rating: {
         type: Sequelize.INTEGER,
         field: "rating",
+      },
+      sourceId: {
+        type: Sequelize.INTEGER,
+        field: "source_id",
       },
       collectionDate: {
         type: Sequelize.DATE,

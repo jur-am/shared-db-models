@@ -16,6 +16,10 @@ export default (sequelize, Sequelize) => {
         type: Sequelize.STRING(50), // NOTE: Seem that need to change db type to be integer
         field: "TypeProduct",
       },
+      atgCode: {
+        type: Sequelize.STRING(10),
+        field: "atgcode",
+      },
       zone_id: {
         type: Sequelize.INTEGER.UNSIGNED,
       },
@@ -37,16 +41,33 @@ export default (sequelize, Sequelize) => {
         field: "stock_id",
       },
       stockId1: {
-        type: Sequelize.TINYINT,
+        type: Sequelize.INTEGER,
         field: "stock_id_1",
       },
       stockId2: {
-        type: Sequelize.TINYINT,
+        type: Sequelize.INTEGER,
         field: "stock_id_2",
       },
       costofUnit: {
         type: Sequelize.DOUBLE(15, 2),
         field: "CostofUnit",
+      },
+      qrDataMatrix: {
+        type: Sequelize.ENUM("0", "1"),
+        field: "qr_data_matrix",
+        defaultValue: "0",
+      },
+      gtin: {
+        type: Sequelize.STRING(100),
+        field: "GTIN",
+      },
+      gtinMin: {
+        type: Sequelize.STRING(14),
+        field: "GTIN_min",
+      },
+      gtinBlock: {
+        type: Sequelize.STRING(100),
+        field: "GTIN_block",
       },
       blockPrice: {
         type: Sequelize.DOUBLE(15, 2),
